@@ -36,8 +36,12 @@
           setTimeout(() => el.remove(), 300);
         }, Math.max(0, 700 - (performance.now() - mulai)));
       };
-      addEventListener("load", tutup);
-      setTimeout(tutup, 5000);
+      let sesi;
+      try { sesi = localStorage.getItem("mebieu-sesi"); } catch (e) {}
+      // Sudah masuk: loader menunggu data siap. Jaringan lambat: tampilkan skeleton setelah 5 detik
+      window.tutupLoader = () => { window.dataSiap = true; tutup(); };
+      if (!sesi) addEventListener("load", tutup);
+      setTimeout(() => { if (sesi && !window.dataSiap && window.rangka) window.rangka(); tutup(); }, 5000);
     })();
   </script>
 
