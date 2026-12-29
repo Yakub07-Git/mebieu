@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" width="960" height="960" role="img" aria-label="Logo MEBIEU">
+  <defs>
+    <linearGradient id="utama" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0">
+      <stop offset="0" stop-color="#2142a4"/><stop offset=".5" stop-color="#1667c2"/><stop offset="1" stop-color="#15a0e0"/>
+    </linearGradient>
+    <linearGradient id="topi" gradientUnits="userSpaceOnUse" x1="285" y1="0" x2="668" y2="0">
+      <stop offset="0" stop-color="#2146a8"/><stop offset="1" stop-color="#169bdc"/>
+    </linearGradient>
+    <linearGradient id="kanan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17559f"/><stop offset="1" stop-color="#1593d6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sayap halaman atas -->
+  <g fill="#1d9bda">
+    <path d="M100 145C270 160 390 270 458 415C370 290 250 220 100 218Z"/>
+    <path d="M858 145C690 160 570 270 502 415C590 290 710 220 858 218Z"/>
+  </g>
+
+  <!-- Buku -->
+  <path d="M270 498C365 500 440 540 478 620C516 540 590 500 682 498V780C590 785 520 820 478 862C436 820 365 785 270 780Z" fill="#fff"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="22">
+    <path d="M262 548H222V835C330 835 415 858 450 895Q478 922 506 895C541 858 630 835 738 835V548H695" stroke="url(#utama)"/>
+    <path d="M270 498V780C365 785 436 820 478 862C520 820 590 785 682 780V498C640 498 600 512 570 532M270 498C312 498 355 512 390 532" stroke="#1787d0"/>
+    <path d="M478 655V855" stroke="#bfe3f7" stroke-width="12"/>
+  </g>
+  <rect x="320" y="572" width="60" height="68" rx="4" fill="#1667c2"/>
+  <g fill="none" stroke="#1780cc" stroke-width="17" stroke-linecap="round">
+    <path d="M404 610L432 624M404 660L432 674M326 674Q385 684 432 712M326 720Q385 732 432 766"/>
+    <path d="M522 634Q568 590 632 578M522 682Q568 638 632 626M522 728Q568 686 632 674M522 772Q550 746 588 736"/>
+  </g>
+
+  <!-- Huruf M -->
+  <path d="M5 240H130C300 250 420 360 478 490C536 360 656 250 826 240H952V862C870 862 806 805 806 705V392C690 408 560 515 478 652C396 515 268 408 152 392V705C152 805 88 862 5 862Z" fill="url(#utama)"/>
+  <path d="M806 392C850 385 940 395 952 440V862C870 862 806 805 806 705Z" fill="url(#kanan)"/>
+  <path d="M5 440C20 395 100 385 152 392V705C152 805 88 862 5 862Z" fill="#132f86" opacity=".28"/>
+
+  <!-- Garis sirkuit -->
+  <g fill="none" stroke="#4cc3f0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M200 345C300 372 395 445 462 555M756 345C656 372 561 445 494 555" opacity=".75"/>
+    <path d="M915 428V470L874 510V630" opacity=".75"/>
+    <path d="M38 700V822M78 545V745" opacity=".7"/>
+  </g>
+  <g fill="#4cc3f0">
+    <circle cx="200" cy="345" r="20"/><circle cx="756" cy="345" r="20"/><circle cx="874" cy="632" r="22"/>
+    <circle cx="38" cy="662" r="11"/><circle cx="118" cy="580" r="11"/><circle cx="118" cy="622" r="11"/><circle cx="916" cy="532" r="10"/>
+    <g opacity=".45">
+      <circle cx="118" cy="540" r="11"/><circle cx="118" cy="662" r="11"/><circle cx="118" cy="700" r="11"/>
+      <circle cx="838" cy="490" r="10"/><circle cx="838" cy="532" r="10"/><circle cx="838" cy="572" r="10"/><circle cx="916" cy="572" r="10"/>
+    </g>
+  </g>
+
+  <!-- Topi wisuda -->
+  <g fill="url(#topi)" stroke="url(#topi)" stroke-width="14" stroke-linejoin="round">
+    <path d="M292 108L477 38L662 108L478 186Z"/>
+    <path d="M374 174L478 218L582 174V234C560 274 396 274 374 234Z"/>
+  </g>
+  <g fill="#f3a51f">
+    <ellipse cx="470" cy="107" rx="18" ry="14"/>
+    <path d="M470 107L630 136V200" fill="none" stroke="#f3a51f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="615" y="190" width="30" height="24" rx="10"/>
+    <path d="M620 210H640L653 264Q653 270 646 270H614Q607 270 608 264Z"/>
+  </g>
+</svg>
