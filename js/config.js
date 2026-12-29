@@ -9,4 +9,4 @@ const firebaseConfig = {
 };
 
 // URL aplikasi web Apps Script untuk OTP (lihat otp-server/PANDUAN.md)
-const OTP_URL = '';
+const OTP_URL = 'https://script.google.com/macros/s/AKfycbwV4DqR-0UGjgF0d5ZibZaTVLYj8Q4V31LB0ZlymG7TkATUFMRwNqEYmyaRW1Icb-jR6w/exec';
