@@ -320,4 +320,6 @@ const Masuk = (() => {
     },
   };
 })();
-if (!window.firebase?.apps.length) Masuk.buka();
+// Sudah pernah masuk: tunggu Firebase memulihkan sesi, jangan tampilkan layar login dulu
+let adaSesi; try { adaSesi = localStorage.getItem('mebieu-sesi'); } catch (e) {}
+if (!window.firebase || !adaSesi) Masuk.buka();
