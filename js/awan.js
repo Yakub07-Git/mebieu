@@ -4,7 +4,9 @@
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth(), fs = firebase.firestore(), FV = firebase.firestore.FieldValue;
   fs.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-  let uid, saya, S = {}, lalu = {}, mau = [], selesai = [], siap = false, tuju, lepasUser;
+  let uid, saya, S = {}, lalu = {}, mau = [], selesai = [], siap = false, tuju, lepasUser, terakhir = '';
+  const tunda = new Set(); // ruang baru yang belum dikonfirmasi server
+  const cap = () => JSON.stringify([db.rooms, db.announcements], (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
   const salin = (o) => JSON.parse(JSON.stringify(o));
   const polos = (s) => String(s ?? '').replace(/[<>"]/g, '');
   const data = (s) => typeof s === 'string' && s.startsWith('data:') ? s : '';
@@ -34,13 +36,14 @@
     if (!siap) return;
     const baru = petakan(), batch = fs.batch();
     let n = 0;
+    const dibuat = [];
     const ada = new Set(db.rooms.map(r => r.id));
     const pergi = mau.filter(id => S[id]?.siap && !ada.has(id));
     for (const [p, d] of Object.entries(baru)) {
       if (JSON.stringify(d) === JSON.stringify(lalu[p])) continue;
       batch.set(fs.doc(p), d, { merge: p.startsWith('users/') }); n++;
       const [a, id, lain] = p.split('/');
-      if (a === 'rooms' && !lain && !mau.includes(id)) { batch.set(fs.doc(`users/${uid}`), { ruang: FV.arrayUnion(id) }, { merge: true }); mau.push(id); setTimeout(() => pantau(id)); }
+      if (a === 'rooms' && !lain && !mau.includes(id) && !tunda.has(id)) { batch.set(fs.doc(`users/${uid}`), { ruang: FV.arrayUnion(id) }, { merge: true }); tunda.add(id); dibuat.push(id); }
     }
     Object.keys(lalu).filter(p => !baru[p] && !p.includes('/submissions/')).forEach(p => { batch.delete(fs.doc(p)); n++; });
     pergi.forEach(id => {
@@ -49,7 +52,17 @@
       lepas(id);
     });
     lalu = baru;
-    if (n) batch.commit().catch(e => showToast('Gagal menyimpan: ' + e.code));
+    if (!n) return;
+    // Ruang baru baru dipantau setelah server menerimanya; sebelum itu aturan keamanan menolak membacanya
+    batch.commit().then(() => dibuat.forEach(id => {
+      tunda.delete(id);
+      if (db.rooms.some(r => r.id === id)) { mau.push(id); pantau(id); }
+      else fs.doc(`users/${uid}`).set({ ruang: FV.arrayRemove(id) }, { merge: true });
+    })).catch(e => {
+      dibuat.forEach(id => tunda.delete(id));
+      if (dibuat.length) { db.rooms = db.rooms.filter(r => !dibuat.includes(r.id)); lalu = petakan(); renderSidebarRooms(); render(); }
+      showToast('Gagal menyimpan: ' + e.code);
+    });
   }
 
   function lepas(id) { S[id]?.un.forEach(f => f()); delete S[id]; mau = mau.filter(x => x !== id); }
@@ -57,7 +70,7 @@
   function susun() {
     if (!mau.every(id => S[id]?.siap)) return;
     dorong();
-    const lama = db.rooms.filter(r => !mau.includes(r.id) && !siap), ann = {};
+    const lama = db.rooms.filter(r => !mau.includes(r.id) && (!siap || tunda.has(r.id))), ann = {};
     db.rooms = mau.map(id => {
       const s = S[id], d = s.room, milik = d.pembuatUid === uid;
       const items = Object.fromEntries(ROOM_TABS.map(t => [t.key, []]));
@@ -75,7 +88,10 @@
     db.announcements = Object.values(ann).filter(a => /^[\w-]+$/.test(a.id)).map(a => ({ ...a, createdAt: polos(a.createdAt) })).sort((a, b) => b.id.localeCompare(a.id));
     siap = true;
     lalu = petakan();
-    renderSidebarRooms(); render();
+    // Gambar ulang hanya bila datanya benar-benar berubah, agar layar tidak berkedip
+    const baru = cap();
+    if (baru !== terakhir) { terakhir = baru; renderSidebarRooms(); render(); }
+    window.tutupLoader?.();
     if (tuju && S[tuju]) { openRoom(tuju); tuju = null; }
   }
 
@@ -119,21 +135,29 @@
       batch.set(fs.doc(`rooms/${id}/members/${uid}`), { uid, nama: db.profile.name, peran: 'anggota', bergabungAt: nowStr() });
       batch.set(fs.doc(`users/${uid}`), { ruang: FV.arrayUnion(id) }, { merge: true });
       tuju = id;
-      await batch.commit();
+      tunda.add(id);
+      try { await batch.commit(); } finally { tunda.delete(id); }
+      if (!mau.includes(id)) mau.push(id);
+      pantau(id);
     } catch (e) { showToast('Gagal bergabung: ' + e.code); }
   };
 
   auth.onAuthStateChanged(u => {
-    if (!u) { if (uid) { uid = null; location.reload(); } else Masuk.buka(); return; }
+    if (!u) {
+      if (uid) { uid = null; location.reload(); return; }
+      try { localStorage.removeItem('mebieu-sesi'); } catch (e) {}
+      window.tutupLoader?.(); Masuk.buka(); return;
+    }
     uid = u.uid; saya = u;
     db.profile.email = saya.email;
     db.profile.name = saya.displayName || Masuk.nama() || saya.email.split('@')[0];
     Masuk.selesai();
+    simpan(); applyTheme();
     lepasUser?.();
     lepasUser = fs.doc(`users/${uid}`).onSnapshot(d => {
       const x = d.data() || {};
       selesai = x.selesai || [];
-      (x.ruang || []).forEach(id => { if (!mau.includes(id)) mau.push(id); pantau(id); });
+      (x.ruang || []).forEach(id => { if (tunda.has(id)) return; if (!mau.includes(id)) mau.push(id); pantau(id); });
       if (!siap) susun();
     });
     setInterval(dorong, 1000);

@@ -97,7 +97,7 @@
       clearTimeout(skTimer);
       fadeIn();
       Jaringan.mulai("menu");
-      skTimer = setTimeout(() => { render(); fadeIn(); Jaringan.selesai("menu"); }, Jaringan.jeda());
+      skTimer = setTimeout(() => { render(); Jaringan.selesai("menu"); }, Jaringan.jeda());
     }
 
     function showToast(msg) {
@@ -726,7 +726,8 @@
         muatPosisi();
         applyTheme();
         setActiveNav();
-        go();
+        // Sudah masuk: tampilan digambar sekali setelah data datang (js/awan.js)
+        if (!localStorage.getItem("mebieu-sesi")) render();
       } catch (err) {
         console.error(err);
       }
