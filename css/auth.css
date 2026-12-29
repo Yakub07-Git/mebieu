@@ -120,11 +120,14 @@
 @media (prefers-reduced-motion:no-preference){
 #auth.au-ganti{transition:--n .7s cubic-bezier(.4,0,.2,1),--s .7s cubic-bezier(.4,0,.2,1),--g .7s cubic-bezier(.4,0,.2,1),--gr .7s cubic-bezier(.4,0,.2,1),--l .7s cubic-bezier(.4,0,.2,1),--ok .7s cubic-bezier(.4,0,.2,1),--a1 .7s cubic-bezier(.4,0,.2,1),--a2 .7s cubic-bezier(.4,0,.2,1),--a3 .7s cubic-bezier(.4,0,.2,1)}
 }
-}
 
 /* Kotak OTP 6 angka: satu input tembus pandang di atas 6 kotak */
-.au-otp{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-bottom:.875rem}
+.au-otp{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-bottom:1.25rem}
 .au-otp span{height:3.25rem;display:grid;place-items:center;border:1px solid var(--gr);border-radius:.75rem;font:600 1.375rem Inter,sans-serif;color:var(--n)}
 #auth .au-otp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
 .au-otp:focus-within span.aktif{border-color:var(--l);box-shadow:0 0 0 2px var(--l)}
 #auth .au-main:disabled{opacity:.5;cursor:not-allowed}
+/* Halaman OTP di HP potret: isi dinaikkan, lembar mengisi sisa layar */
+@media (max-width:639px) and (orientation:portrait){
+#auth:has(.au-otp) .au-hero{flex:none;min-height:17rem;height:54vh;height:54svh}
+#auth:has(.au-otp) .au-card{flex:1}}
