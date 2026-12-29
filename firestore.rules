@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function masuk() { return request.auth != null; }
+    function pemilik(id) { return masuk() && getAfter(/databases/$(database)/documents/rooms/$(id)).data.pembuatUid == request.auth.uid; }
+    function anggota(id) { return masuk() && exists(/databases/$(database)/documents/rooms/$(id)/members/$(request.auth.uid)); }
+    match /users/{uid} { allow read, write: if masuk() && request.auth.uid == uid; }
+    match /codes/{code} {
+      allow get: if masuk();
+      allow create: if pemilik(request.resource.data.roomId);
+      allow update, delete: if pemilik(resource.data.roomId);
+    }
+    match /rooms/{roomId} {
+      allow create: if masuk() && request.resource.data.pembuatUid == request.auth.uid;
+      allow read: if masuk() && (resource == null || resource.data.pembuatUid == request.auth.uid || anggota(roomId));
+      allow update: if pemilik(roomId) && request.resource.data.pembuatUid == resource.data.pembuatUid;
+      allow delete: if pemilik(roomId);
+      match /members/{uid} {
+        allow read: if pemilik(roomId) || anggota(roomId);
+        allow create: if masuk() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.peran == 'anggota';
+        allow delete: if pemilik(roomId) || (masuk() && request.auth.uid == uid);
+      }
+      match /announcements/{id} {
+        allow read: if pemilik(roomId) || anggota(roomId);
+        allow write: if pemilik(roomId);
+      }
+      match /items/{itemId} {
+        allow read: if pemilik(roomId) || anggota(roomId);
+        allow write: if pemilik(roomId);
+        match /submissions/{uid} {
+          allow read: if pemilik(roomId) || (masuk() && request.auth.uid == uid);
+          allow create, update: if anggota(roomId) && request.auth.uid == uid;
+        }
+      }
+    }
+  }
+}
